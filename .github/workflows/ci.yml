@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # PostgreSQL 19 is the only supported engine.
+        image: postgres:19
+        env:
+          POSTGRES_USER: cigone
+          POSTGRES_PASSWORD: cigone_ci
+          POSTGRES_DB: cigone_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cigone"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      CIG_TEST_DATABASE_URL: postgres://cigone:cigone_ci@localhost:5432/cigone_test
+      DATABASE_URL: postgres://cigone:cigone_ci@localhost:5432/cigone_test
+      SESSION_SECRET_WEB: ci-secret-web-0123456789abcdef0123456789
+      SESSION_SECRET_ADMIN: ci-secret-admin-0123456789abcdef012345
+      CIG_WEB_PORT: 8080
+      CIG_ADMIN_PORT: 8081
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node.js 24 (LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Instalar dependencias exactas (npm ci con lockfile)
+        run: npm ci
+
+      - name: Guard de sintaxis y versiones
+        run: bash scripts/check-guard.sh
+
+      - name: Lint y formato (Biome)
+        run: npx biome check .
+
+      - name: Typecheck (TypeScript 7 estricto)
+        run: npm run typecheck
+
+      - name: Pruebas unitarias
+        run: npm run test:unit
+
+      - name: Pruebas de integración (PostgreSQL 19)
+        run: npm run test:integration
+
+      - name: Cobertura
+        run: npm run test:coverage
+
+      - name: Build (web :8080 y admin :8081)
+        run: npm run build
+
+      - name: E2E sobre HTTP
+        run: |
+          node scripts/db/migrate.mjs
+          node scripts/db/seed.mjs
+          node scripts/e2e/run.mjs --keep-servers &
+          sleep 1
+          wait $!

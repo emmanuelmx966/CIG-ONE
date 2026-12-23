@@ -1,0 +1,43 @@
+{
+  "name": "cig-one",
+  "version": "1.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "description": "CIG ONE — ERP multi-planta bilingüe (ES/EN) sobre Next.js 16 + PostgreSQL 19",
+  "type": "module",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace apps/web",
+    "dev:admin": "npm run dev --workspace apps/admin",
+    "build": "npm run build --workspace apps/web && npm run build --workspace apps/admin",
+    "start:web": "npm run start --workspace apps/web",
+    "start:admin": "npm run start --workspace apps/admin",
+    "db:migrate": "node scripts/db/migrate.mjs",
+    "db:seed": "node scripts/db/seed.mjs",
+    "db:reset": "node scripts/db/reset.mjs",
+    "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p apps/web && tsc --noEmit -p apps/admin",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "vitest run --project unit --project integration",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:coverage": "vitest run --project unit --project integration --coverage",
+    "test:e2e": "node scripts/e2e/run.mjs",
+    "openapi:gen": "node scripts/openapi-gen.mjs",
+    "guard": "bash scripts/check-guard.sh",
+    "ci": "bash scripts/ci.sh"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

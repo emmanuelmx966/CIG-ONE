@@ -1,0 +1,78 @@
+# ============================================================================
+# CIG ONE — docker compose: PostgreSQL 19 + web (:8080) + admin (:8081).
+# Los dos paneles corren en puertos DIFERENTES, como exige la especificación.
+# Primer arranque: docker compose up -d, luego abre http://localhost:8081
+# y crea el administrador desde el navegador (no hay usuario por defecto).
+# ============================================================================
+name: cig-one
+
+services:
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: cigone
+      POSTGRES_PASSWORD: ${CIG_DB_PASSWORD:-cigone_dev_password}
+      POSTGRES_DB: cigone
+    volumes:
+      - cig-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U cigone -d cigone']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  init:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &app-env
+      DATABASE_URL: postgres://cigone:${CIG_DB_PASSWORD:-cigone_dev_password}@db:5432/cigone
+      SESSION_SECRET_WEB: ${SESSION_SECRET_WEB:-change-me-min-32-characters-x}
+      SESSION_SECRET_ADMIN: ${SESSION_SECRET_ADMIN:-change-me-min-32-characters-y}
+      CIG_DEFAULT_LOCALE: es
+      COOKIE_SECURE: 'false'
+      CIG_LOG_LEVEL: info
+    command: sh -c "node scripts/db/migrate.mjs && node scripts/db/seed.mjs"
+    restart: 'no'
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    environment:
+      <<: *app-env
+      CIG_WEB_PORT: 8080
+      CIG_ADMIN_PORT: 8081
+    command: sh -c "npm run start:web"
+    ports:
+      - '8080:8080'
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    environment:
+      <<: *app-env
+      CIG_WEB_PORT: 8080
+      CIG_ADMIN_PORT: 8081
+    command: sh -c "npm run start:admin"
+    ports:
+      - '8081:8081'
+    restart: unless-stopped
+
+volumes:
+  cig-pgdata:

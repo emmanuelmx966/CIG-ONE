@@ -1,0 +1,29 @@
+{
+  "name": "@cig/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Núcleo compartido de CIG ONE: datos, autenticación Argon2id, RBAC, auditoría, i18n, módulos",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client/index.ts",
+    "./server": "./src/server/index.ts"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.2.2",
+    "decimal.js": "10.6.0",
+    "exceljs": "4.4.0",
+    "pdfkit": "0.21.0",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "typescript": "7.0.2"
+  }
+}

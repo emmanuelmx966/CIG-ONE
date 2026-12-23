@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+
+/* Dark mode via the .dark class (theme_mode from branding, system default). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Branding tokens. The values below are the compiled-in defaults; the server
+ * overrides them at request time by injecting a <style> block that redefines
+ * the CSS custom properties on :root from branding_settings (per client).
+ */
+:root {
+  --brand-primary: #1d4ed8;
+  --brand-secondary: #0ea5e9;
+  --brand-accent: #f59e0b;
+  --brand-background: #f8fafc;
+  --brand-surface: #ffffff;
+  --brand-foreground: #0f172a;
+}
+
+.dark {
+  --brand-primary: #3b82f6;
+  --brand-secondary: #38bdf8;
+  --brand-accent: #fbbf24;
+  --brand-background: #0b1220;
+  --brand-surface: #111a2c;
+  --brand-foreground: #e2e8f0;
+}
+
+@theme inline {
+  --color-primary: var(--brand-primary);
+  --color-secondary: var(--brand-secondary);
+  --color-accent: var(--brand-accent);
+  --color-background: var(--brand-background);
+  --color-surface: var(--brand-surface);
+  --color-foreground: var(--brand-foreground);
+}
+
+html,
+body {
+  background-color: var(--brand-background);
+  color: var(--brand-foreground);
+}
+
+@layer components {
+  .card {
+    @apply bg-surface border border-foreground/10 rounded-xl shadow-sm;
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white
+      bg-primary hover:opacity-90 disabled:opacity-50 transition;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium border
+      border-foreground/20 hover:bg-foreground/5 transition;
+  }
+  .btn-danger {
+    @apply inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white bg-red-600
+      hover:opacity-90 transition;
+  }
+  .input {
+    @apply w-full rounded-lg border border-foreground/20 bg-surface px-3 py-2 text-sm
+      focus:outline-none focus:ring-2 focus:ring-primary/50;
+  }
+  .label {
+    @apply block text-sm font-medium mb-1;
+  }
+  .th {
+    @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-foreground/60;
+  }
+  .td {
+    @apply px-3 py-2 text-sm;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+  .field-error {
+    @apply mt-1 text-xs text-red-600;
+  }
+}
